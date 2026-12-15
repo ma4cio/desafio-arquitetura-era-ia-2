@@ -82,8 +82,8 @@ Regras (`evals/gate.py`):
 
 Workflow: [`.github/workflows/gate.yml`](.github/workflows/gate.yml) em todo push e pull request.
 
-- Execução **aprovada** na main: _preencher após primeiro run verde_ — ver Actions do repositório
-- Execução **reprovada** (correção INC-01 desfeita de propósito): _preencher após PR de demonstração_
+- Execução **aprovada** na main: https://github.com/ma4cio/desafio-arquitetura-era-ia-2/actions/runs/49671240136
+- Execução **reprovada** (correção INC-01 desfeita de propósito, [PR #1](https://github.com/ma4cio/desafio-arquitetura-era-ia-2/pull/1)): https://github.com/ma4cio/desafio-arquitetura-era-ia-2/actions/runs/49672125386
 
 ## Mapa de decisões
 
@@ -117,4 +117,4 @@ Threat model: [docs/threat-model.md](docs/threat-model.md)
 - [x] otel-collector + spans + redação
 - [x] Correções INC-01..05 (INC-06 via telemetria)
 - [x] ADRs + threat model
-- [ ] Links de CI (pass/fail) no README após pushes
+- [x] Links de CI (pass/fail) no README após pushes
