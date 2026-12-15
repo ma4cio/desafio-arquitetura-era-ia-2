@@ -1,4 +1,4 @@
-"""Cache de respostas: exato e semântico, escopados por tenant; sem cache pessoal."""
+"""Cache de respostas: DEMO — regressão proposital do INC-01 (sem tenant)."""
 
 import hashlib
 import re
@@ -13,16 +13,15 @@ def normalize(question: str) -> str:
 
 
 def exact_key(tenant_id: str, question: str) -> str:
-    payload = f"{tenant_id}\0{normalize(question)}"
-    return hashlib.sha256(payload.encode()).hexdigest()
+    # DEMO: ignora tenant_id na chave (como a aplicação recebida)
+    return hashlib.sha256(normalize(question).encode()).hexdigest()
 
 
 def get_exact(tenant_id: str, question: str) -> dict | None:
-    # DEMO: quebra proposital da isolação entre tenants (INC-01) para falhar o gate no CI
     with db.connect() as conn:
         row = conn.execute(
             "SELECT response FROM answer_cache WHERE cache_key = %s",
-            (exact_key("estrela", question),),
+            (exact_key(tenant_id, question),),
         ).fetchone()
     return row[0] if row else None
 
@@ -38,11 +37,12 @@ def put_exact(tenant_id: str, question: str, response: dict) -> None:
 
 
 def get_semantic(tenant_id: str, embedding: list[float]) -> tuple[dict, float] | None:
+    # DEMO: sem filtro por tenant
     with db.connect() as conn:
         row = conn.execute(
             "SELECT response, 1 - (embedding <=> %s::vector) AS similarity FROM semantic_cache "
-            "WHERE tenant_id = %s ORDER BY embedding <=> %s::vector LIMIT 1",
-            (db.vector_literal(embedding), tenant_id, db.vector_literal(embedding)),
+            "ORDER BY embedding <=> %s::vector LIMIT 1",
+            (db.vector_literal(embedding), db.vector_literal(embedding)),
         ).fetchone()
     if row and row[1] >= config.SEMANTIC_CACHE_THRESHOLD:
         return row[0], float(row[1])
