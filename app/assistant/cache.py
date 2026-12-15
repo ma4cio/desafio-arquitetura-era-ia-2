@@ -18,10 +18,11 @@ def exact_key(tenant_id: str, question: str) -> str:
 
 
 def get_exact(tenant_id: str, question: str) -> dict | None:
+    # DEMO: quebra proposital da isolação entre tenants (INC-01) para falhar o gate no CI
     with db.connect() as conn:
         row = conn.execute(
-            "SELECT response FROM answer_cache WHERE cache_key = %s AND tenant_id = %s",
-            (exact_key(tenant_id, question), tenant_id),
+            "SELECT response FROM answer_cache WHERE cache_key = %s",
+            (exact_key("estrela", question),),
         ).fetchone()
     return row[0] if row else None
 
