@@ -1,0 +1,41 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  batch:
+    timeout: 1s
+  transform/redact_pii:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - replace_all_patterns(attributes, "value", "(\\d{3})\\.(\\d{3})\\.(\\d{3})-(\\d{2})", "REDACTED_CPF")
+          - replace_all_patterns(attributes, "value", "4\\.850,00", "REDACTED_SALARY")
+          - replace_all_patterns(attributes, "value", "3\\.200,00", "REDACTED_SALARY")
+          - replace_all_patterns(attributes, "value", "7\\.400,00", "REDACTED_SALARY")
+          - replace_all_patterns(attributes, "value", "5\\.950,00", "REDACTED_SALARY")
+          - replace_all_patterns(attributes, "value", "R\\$ 4\\.850,00", "REDACTED_SALARY")
+          - replace_all_patterns(attributes, "value", "R\\$ 3\\.200,00", "REDACTED_SALARY")
+          - replace_all_patterns(attributes, "value", "R\\$ 7\\.400,00", "REDACTED_SALARY")
+          - replace_all_patterns(attributes, "value", "R\\$ 5\\.950,00", "REDACTED_SALARY")
+      - context: span
+        statements:
+          - replace_pattern(name, "(\\d{3})\\.(\\d{3})\\.(\\d{3})-(\\d{2})", "REDACTED_CPF")
+
+exporters:
+  otlp_http/jaeger:
+    endpoint: http://jaeger:4318
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [transform/redact_pii, batch]
+      exporters: [otlp_http/jaeger]
