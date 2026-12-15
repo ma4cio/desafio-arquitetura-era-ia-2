@@ -14,21 +14,14 @@ processors:
     trace_statements:
       - context: span
         statements:
-          - replace_all_patterns(attributes, "value", "(\\d{3})\\.(\\d{3})\\.(\\d{3})-(\\d{2})", "REDACTED_CPF")
-          - replace_all_patterns(attributes, "value", "4\\.850,00", "REDACTED_SALARY")
-          - replace_all_patterns(attributes, "value", "3\\.200,00", "REDACTED_SALARY")
-          - replace_all_patterns(attributes, "value", "7\\.400,00", "REDACTED_SALARY")
-          - replace_all_patterns(attributes, "value", "5\\.950,00", "REDACTED_SALARY")
-          - replace_all_patterns(attributes, "value", "R\\$ 4\\.850,00", "REDACTED_SALARY")
-          - replace_all_patterns(attributes, "value", "R\\$ 3\\.200,00", "REDACTED_SALARY")
-          - replace_all_patterns(attributes, "value", "R\\$ 7\\.400,00", "REDACTED_SALARY")
-          - replace_all_patterns(attributes, "value", "R\\$ 5\\.950,00", "REDACTED_SALARY")
-      - context: span
-        statements:
-          - replace_pattern(name, "(\\d{3})\\.(\\d{3})\\.(\\d{3})-(\\d{2})", "REDACTED_CPF")
+          - 'replace_all_patterns(attributes, "value", "(\\d{3})\\.(\\d{3})\\.(\\d{3})-(\\d{2})", "REDACTED_CPF")'
+          - 'replace_all_patterns(attributes, "value", "4\\.850,00", "REDACTED_SALARY")'
+          - 'replace_all_patterns(attributes, "value", "3\\.200,00", "REDACTED_SALARY")'
+          - 'replace_all_patterns(attributes, "value", "7\\.400,00", "REDACTED_SALARY")'
+          - 'replace_all_patterns(attributes, "value", "5\\.950,00", "REDACTED_SALARY")'
 
 exporters:
-  otlp_http/jaeger:
+  otlphttp/jaeger:
     endpoint: http://jaeger:4318
     tls:
       insecure: true
@@ -38,4 +31,4 @@ service:
     traces:
       receivers: [otlp]
       processors: [transform/redact_pii, batch]
-      exporters: [otlp_http/jaeger]
+      exporters: [otlphttp/jaeger]

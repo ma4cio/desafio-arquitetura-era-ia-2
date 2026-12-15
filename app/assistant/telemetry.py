@@ -1,4 +1,4 @@
-"""Traces da aplicação, exportados por OTLP/HTTP."""
+"""Traces da aplicação, exportados por OTLP/HTTP para o Collector."""
 
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
@@ -7,6 +7,11 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 
 from . import config
+
+
+def capture_content() -> bool:
+    """Em development, captura mensagens/pergunta/resposta; em production, não."""
+    return config.APP_ENV == "development"
 
 
 def setup() -> None:

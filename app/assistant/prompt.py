@@ -64,8 +64,9 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 
 
 def system_prompt() -> str:
+    # Data/hora no final: prefixo estável do MANUAL aproveita o prompt cache do provider (INC-04).
     now = datetime.now(BRT).isoformat()
-    return f"Data e hora atual: {now}\n\n{MANUAL}"
+    return f"{MANUAL}\n\nData e hora atual: {now}"
 
 
 def employee_block(employee: dict) -> str:

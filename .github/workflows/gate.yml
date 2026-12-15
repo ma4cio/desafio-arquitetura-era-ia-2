@@ -1,0 +1,44 @@
+name: quality-gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy env
+        run: cp .env.example .env
+
+      - name: Start stack
+        run: docker compose up -d --build --wait
+
+      - name: Wait for edge health
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf localhost:8000/health >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker compose ps
+          docker compose logs --tail=80
+          exit 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run quality gate
+        run: make gate
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: evals/reports/
+          if-no-files-found: ignore
